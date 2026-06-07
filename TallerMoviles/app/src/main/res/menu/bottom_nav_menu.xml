@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/crudFragment"
+        android:icon="@drawable/ic_storage"
+        android:title="Persistencia"/>
+    <item
+        android:id="@+id/restFragment"
+        android:icon="@drawable/ic_api"
+        android:title="REST API"/>
+    <item
+        android:id="@+id/secretsFragment"
+        android:icon="@drawable/ic_lock"
+        android:title="Secretos"/>
+</menu>

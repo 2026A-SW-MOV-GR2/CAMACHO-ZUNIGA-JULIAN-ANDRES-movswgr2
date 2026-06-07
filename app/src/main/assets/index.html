@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller 03 EPN - CRUD WebView</title>
+    <style>
+        :root {
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-surface: #FEF7FF;
+            --md-sys-color-primary-container: #EADDFF;
+            --md-sys-color-on-primary-container: #21005D; /* Color para el texto de la inicial */
+            --md-sys-color-outline: #79747E;
+            --md-sys-color-on-surface: #1C1B1F;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            padding: 16px;
+            background-color: var(--md-sys-color-surface);
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        h2 { margin: 0; font-size: 20px; }
+        .container { padding: 16px; padding-bottom: 80px; }
+
+        /* Estilos de la Tarjeta */
+        .card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+        }
+        .card:active { background: #f0f0f0; }
+
+        /* --- NUEVOS ESTILOS PARA EL AVATAR OFFLINE --- */
+        .avatar-offline {
+            width: 48px;
+            height: 48px;
+            border-radius: 24px;
+            margin-right: 16px;
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            text-transform: uppercase; /* Asegura que la inicial sea mayúscula */
+        }
+        /* ------------------------------------------- */
+
+        .card-content { flex-grow: 1; }
+        .card-title { display: block; font-weight: 500; font-size: 16px; }
+        .card-subtitle { font-size: 14px; color: #49454F; }
+
+        /* Botón Flotante (FAB) */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background-color: var(--md-sys-color-primary-container);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            color: var(--md-sys-color-primary);
+        }
+
+        /* Estilos del Formulario */
+        .view-form { padding: 24px; }
+        .field-group { margin-bottom: 20px; }
+        label { display: block; font-size: 12px; margin-bottom: 4px; color: var(--md-sys-color-primary); font-weight: bold; }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .btn-save {
+            background-color: var(--md-sys-color-primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 24px;
+            width: 100%;
+            margin-top: 16px;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        .btn-cancel {
+            background: none;
+            border: none;
+            color: var(--md-sys-color-primary);
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="screen-list">
+    <header><h2>Contactos EPN</h2></header>
+    <div class="container" id="lista-container"></div>
+    <div class="fab" onclick="goToForm()">+</div>
+</div>
+
+<div id="screen-form" class="view-form hidden">
+    <header><h2 id="form-title">Nuevo Registro</h2></header>
+    <div class="container">
+        <input type="hidden" id="input-id">
+        <div class="field-group">
+            <label>Nombre Completo</label>
+            <input type="text" id="input-nombre" placeholder="Ej. Mateo">
+        </div>
+        <div class="field-group">
+            <label>Fecha de ingreso</label>
+            <input type="date" id="input-fecha">
+        </div>
+        <button class="btn-save" onclick="saveData()">Guardar Datos</button>
+        <button class="btn-cancel" onclick="goToList()">Cancelar</button>
+    </div>
+</div>
+
+<script>
+    // 1. CARGA INICIAL: Intentar leer de LocalStorage o usar datos por defecto
+    let items = JSON.parse(localStorage.getItem('contactos_epn')) || [
+        {id: "1", nombre: "Alison", fecha: "2024-05-10"},
+        {id: "2", nombre: "Javier", fecha: "2024-05-11"}
+    ];
+
+    // Función para persistir datos en el dispositivo
+    function syncStorage() {
+        localStorage.setItem('contactos_epn', JSON.stringify(items));
+    }
+
+    function renderList() {
+        const container = document.getElementById('lista-container');
+        if (items.length === 0) {
+            container.innerHTML = '<p style="text-align:center; margin-top:40px; color:gray;">No hay registros disponibles.</p>';
+            return;
+        }
+
+        container.innerHTML = items.map(item => {
+            // --- LÓGICA CORREGIDA PARA EL AVATAR ---
+            // Obtenemos la primera letra del nombre, o un espacio si está vacío.
+            const inicial = item.nombre ? item.nombre.charAt(0) : '?';
+
+            // Creamos un DIV en lugar de un IMG
+            const avatarHtml = `<div class="avatar-offline">${inicial}</div>`;
+            // ----------------------------------------
+
+            return `
+                <div class="card"
+                     onclick="editItem('${item.id}')"
+                     oncontextmenu="event.preventDefault(); AndroidBridge.confirmDelete('${item.id}', '${item.nombre}')">
+
+                    ${avatarHtml}
+
+                    <div class="card-content">
+                        <span class="card-title">${item.nombre}</span>
+                        <span class="card-subtitle">Ingreso: ${item.fecha}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // --- El resto de funciones permanecen igual que en el paso anterior ---
+
+    function goToForm(id = null) {
+        document.getElementById('screen-list').classList.add('hidden');
+        document.getElementById('screen-form').classList.remove('hidden');
+
+        if (id) {
+            const item = items.find(i => String(i.id) === String(id));
+            document.getElementById('form-title').innerText = "Editar Estudiante";
+            document.getElementById('input-id').value = item.id;
+            document.getElementById('input-nombre').value = item.nombre;
+            document.getElementById('input-fecha').value = item.fecha;
+        } else {
+            document.getElementById('form-title').innerText = "Nuevo Registro";
+            document.getElementById('input-id').value = "";
+            document.getElementById('input-nombre').value = "";
+            document.getElementById('input-fecha').value = "";
+        }
+    }
+
+    function editItem(id) {
+        goToForm(id);
+    }
+
+    function goToList() {
+        document.getElementById('screen-form').classList.add('hidden');
+        document.getElementById('screen-list').classList.remove('hidden');
+        renderList();
+    }
+
+    function saveData() {
+        const id = document.getElementById('input-id').value;
+        const nombre = document.getElementById('input-nombre').value.trim();
+        const fecha = document.getElementById('input-fecha').value;
+
+        if(!nombre || !fecha) {
+            if (window.AndroidBridge) {
+                AndroidBridge.showToast("Por favor, completa todos los campos");
+            } else {
+                alert("Completa todos los campos");
+            }
+            return;
+        }
+
+        if (id) {
+            // Actualizar existente
+            const index = items.findIndex(i => String(i.id) === String(id));
+            if (index !== -1) {
+                items[index] = { ...items[index], nombre, fecha };
+            }
+        } else {
+            // Crear nuevo (Usamos Date.now() como ID único en string)
+            items.push({
+                id: String(Date.now()),
+                nombre,
+                fecha
+            });
+        }
+
+        syncStorage(); // Guardar en memoria
+        if (window.AndroidBridge) AndroidBridge.showToast("Datos actualizados");
+        goToList();
+    }
+
+    // Esta función es llamada desde el AlertDialog de Kotlin
+    function finalizarEliminacion(id) {
+        items = items.filter(item => String(item.id) !== String(id));
+        syncStorage(); // Guardar cambios tras eliminar
+        renderList();
+        if (window.AndroidBridge) AndroidBridge.showToast("Registro eliminado correctamente");
+    }
+
+    // Inicializar la vista
+    window.onload = renderList;
+</script>
+</body>
+</html>

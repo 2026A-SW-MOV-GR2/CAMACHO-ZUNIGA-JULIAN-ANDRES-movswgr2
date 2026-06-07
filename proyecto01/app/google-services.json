@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "248343868498",
+    "project_id": "a-movswgr2-jacz",
+    "storage_bucket": "a-movswgr2-jacz.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:248343868498:android:7375a148c74d950fd5db8b",
+        "android_client_info": {
+          "package_name": "com.example.movswgr22026a"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNghYckULrdVALxS7TI0MAY_WX1iC82Xc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

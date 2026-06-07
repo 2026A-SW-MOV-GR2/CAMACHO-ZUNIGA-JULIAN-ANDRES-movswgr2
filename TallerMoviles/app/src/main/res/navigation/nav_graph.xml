@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/crudFragment">
+
+    <fragment
+        android:id="@+id/crudFragment"
+        android:name="com.epn.tallerMoviles.ui.crud.CrudFragment"
+        android:label="Persistencia Dual"/>
+
+    <fragment
+        android:id="@+id/restFragment"
+        android:name="com.epn.tallerMoviles.ui.rest.RestFragment"
+        android:label="REST API"/>
+
+    <fragment
+        android:id="@+id/secretsFragment"
+        android:name="com.epn.tallerMoviles.ui.secrets.SecretsFragment"
+        android:label="Gestión de Secretos"/>
+
+</navigation>
